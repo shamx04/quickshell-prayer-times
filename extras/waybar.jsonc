@@ -1,0 +1,9 @@
+// Add "custom/prayer" to modules-left, -center or -right, and this next to your other modules
+"custom/prayer": {
+	"exec": "$HOME/.local/bin/prayer bar",
+	"return-type": "json",
+	"format": "{text}",
+	"min-length": 7,
+	"tooltip": true,
+	"on-click": "$HOME/.local/bin/prayer toggle"
+}

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# The prayer window, its reminders, and the times.
+# Usage: prayer [toggle|open|close]   the window
+#        prayer start                 only the reminders, in the background (for autostart)
+#        prayer bar                   Waybar JSON, every second
+#        prayer panel                 today's times as JSON
+#        prayer times [YYYY-MM-DD]    a day's times
+shell="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/prayer"
+
+running() { pgrep -u "$UID" -f '^(qs|quickshell) .*-c prayer$' >/dev/null; }
+start() {
+  running && return
+  setsid qs --log-rules "qt.qpa.wayland.textinput.warning=false" -c prayer >/dev/null 2>&1 &
+  for _ in {1..30}; do qs -c prayer ipc show >/dev/null 2>&1 && return; sleep 0.1; done
+}
+
+case "${1:-toggle}" in
+  toggle|open|close) start; qs -c prayer ipc call prayer "${1:-toggle}" ;;
+  start) start ;;
+  bar)   exec "$shell/prayer_times.py" --watch ;;
+  panel) exec "$shell/prayer_times.py" --panel ;;
+  times) exec "$shell/prayer_times.py" "${2:-$(date +%F)}" ;;
+  *)     sed -n '2,7s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac

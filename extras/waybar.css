@@ -1,0 +1,4 @@
+/* blue: the prayer has started. red: it is about to end */
+#custom-prayer { padding: 2px 8px; }
+#custom-prayer.started { color: #82AAFF; }
+#custom-prayer.ending { color: #EF5350; }
